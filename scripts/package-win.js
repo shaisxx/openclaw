@@ -56,13 +56,27 @@ function success(message) {
 }
 
 // 获取版本号
-const packageJson = JSON.parse(
-  existsSync(join(ROOT, 'package.json'))
-    ? execSync('node -p "require(\'./package.json\').version"', { cwd: ROOT, encoding: 'utf8' }).trim()
-    : '{"version": "0.0.0"}'
-);
+const getPackageVersion = () => {
+  try {
+    const pkgPath = join(ROOT, 'package.json');
+    if (existsSync(pkgPath)) {
+      const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+      return pkg.version || '0.0.0';
+    }
+  } catch (e) {
+    // Fall back to execSync
+    try {
+      return execSync('node -p "require(\'./package.json\').version"', { cwd: ROOT, encoding: 'utf8' }).trim();
+    } catch {
+      return '0.0.0';
+    }
+  }
+  return '0.0.0';
+};
 
-step(`开始打包 OpenClaw v${packageJson.version} for Windows`);
+const packageVersion = getPackageVersion();
+
+step(`开始打包 OpenClaw v${packageVersion} for Windows`);
 
 // 检查是否在 Windows 上运行
 const isWindows = process.platform === 'win32';
@@ -113,7 +127,7 @@ try {
 
   if (!pkgInstalled) {
     step('安装 pkg 依赖...');
-    exec('pnpm add -D @yao-pkg/pkg');
+    exec('pnpm add -D -w @yao-pkg/pkg');
   }
 
   // 创建输出目录
@@ -126,7 +140,6 @@ try {
     'pkg',
     '. --targets node22-win-x64,node22-win-arm64',
     `--output ${join(DIST_WIN, 'openclaw')}`,
-    '--no-bytecode',
     '--public',
   ].join(' ');
 
@@ -172,7 +185,7 @@ setlocal EnableDelayedExpansion
 echo.
 echo ============================================
 echo   OpenClaw Windows 安装程序
-echo   版本：${packageJson.version}
+echo   版本：${packageVersion}
 echo ============================================
 echo.
 
