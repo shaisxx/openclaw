@@ -1,0 +1,57 @@
+# OpenClaw Windows 打包 Docker 镜像
+# 用于在非 Windows 系统上交叉编译 Windows 可执行文件
+
+FROM node:22-bookworm
+
+LABEL maintainer="OpenClaw Team"
+LABEL description="Cross-compile OpenClaw for Windows"
+
+# 安装 Wine 和 NSIS
+RUN dpkg --add-architecture i386 && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+    wine64 \
+    wine32 \
+    nsis \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# 设置 Wine 环境
+ENV WINEPREFIX=/root/.wine
+ENV WINEDEBUG=-all
+
+# 安装 Node.js 和 pnpm
+RUN curl -fsSL https://get.pnpm.io/v6.js | node - add --global pnpm
+
+WORKDIR /app
+
+# 复制项目文件
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY scripts/ scripts/
+
+# 安装依赖
+RUN pnpm install --frozen-lockfile --prefer-offline
+
+# 复制其余文件
+COPY . .
+
+# 构建项目
+RUN pnpm build
+
+# 安装 pkg
+RUN pnpm add -D @yao-pkg/pkg
+
+# 运行打包
+RUN pnpm pkg . --targets node22-win-x64,node22-win-arm64 --output dist/win/openclaw
+
+# 复制必要文件到输出目录
+RUN mkdir -p /app/dist/win && \
+    cp openclaw.mjs package.json README.md LICENSE /app/dist/win/
+
+# 生成 NSIS 安装程序
+RUN makensis installer.nsi
+
+# 输出目录
+VOLUME ["/app/dist"]
+
+CMD ["bash"]

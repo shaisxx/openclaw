@@ -1,0 +1,18 @@
+{
+  "pkg": {
+    "assets": [
+      "dist/**/*",
+      "docs/**/*",
+      "skills/**/*",
+      "assets/**/*"
+    ],
+    "scripts": [
+      "dist/**/*.js"
+    ],
+    "targets": [
+      "node22-win-x64",
+      "node22-win-arm64"
+    ],
+    "outputPath": "dist/win"
+  }
+}

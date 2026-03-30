@@ -1,0 +1,17 @@
+# Windows 打包生成文件
+dist/win/
+
+# NSIS 安装程序
+*.exe
+
+# NSIS 临时文件
+*.nsi.bak
+
+# pkg 缓存
+.pkg-cache/
+
+# Node_modules (开发)
+node_modules/
+
+# 构建中间文件
+*.log

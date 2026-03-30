@@ -992,6 +992,10 @@
     "./cli-entry": "./openclaw.mjs"
   },
   "scripts": {
+    "package:mac:dist": "bash scripts/package-mac-dist.sh",
+    "package:win": "node scripts/package-win.js",
+    "package:win:nsis": "makensis installer.nsi",
+    "package:win:full": "node scripts/package-win.js && makensis installer.nsi",
     "android:assemble": "cd apps/android && ./gradlew :app:assemblePlayDebug",
     "android:assemble:third-party": "cd apps/android && ./gradlew :app:assembleThirdPartyDebug",
     "android:bundle:release": "bun apps/android/scripts/build-release-aab.ts",
