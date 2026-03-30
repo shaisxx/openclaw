@@ -1,5 +1,6 @@
 # Windows 打包生成文件
 dist-win-openclaw/
+dist-exe/
 dist/win/
 
 # NSIS 安装程序
